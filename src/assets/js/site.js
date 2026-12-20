@@ -39,7 +39,10 @@
     fetch("/api/affirmation", { headers: { Accept: "application/json" } })
       .then(function (r) { return r.ok && r.status !== 204 ? r.json() : null; })
       .then(function (data) {
-        if (data && data.text && textEl) textEl.textContent = "“" + data.text + "”";
+        if (data && data.text && textEl) {
+          textEl.classList.add("is-swapping");
+          setTimeout(function () { textEl.textContent = "“" + data.text + "”"; textEl.classList.remove("is-swapping"); }, 220);
+        }
         var refEl = aff.querySelector("[data-affirmation-reflection]");
         if (data && data.reflection && refEl) {
           refEl.innerHTML = "<strong>Reflect:</strong>" + esc(data.reflection);
@@ -47,6 +50,22 @@
         }
       })
       .catch(function () { /* keep the fallback affirmation */ });
+
+    // Copy and share today's affirmation
+    var tools = aff.querySelector("[data-affirmation-tools]");
+    if (tools && textEl) {
+      tools.hidden = false;
+      var shareText = function () { return textEl.textContent.trim() + "\n\nToday's Affirmation from PsychPhiDims: " + location.origin + "/"; };
+      var copyBtn = tools.querySelector("[data-aff-copy]"), shareBtn = tools.querySelector("[data-aff-share]");
+      copyBtn.addEventListener("click", function () {
+        var done = function () { copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = "Copy"; }, 1800); };
+        if (navigator.clipboard) navigator.clipboard.writeText(shareText()).then(done, function () {});
+      });
+      shareBtn.addEventListener("click", function () {
+        if (navigator.share) navigator.share({ text: shareText() }).catch(function () {});
+        else window.open("https://wa.me/?text=" + encodeURIComponent(shareText()), "_blank", "noopener");
+      });
+    }
   }
 
   /* Latest Substack posts */
@@ -57,6 +76,7 @@
       .then(function (data) {
         var posts = (data && data.posts) || [];
         lists.forEach(function (el) { render(el, posts, data && data.home); });
+        if (window.__reveal) window.__reveal(document.querySelectorAll("[data-substack-list] > *"));
       })
       .catch(function () {
         lists.forEach(function (el) { render(el, [], null); });
@@ -113,4 +133,37 @@
       window.location.href = to + "?subject=" + encodeURIComponent("Website enquiry: " + get("enquiry_type")) + "&body=" + encodeURIComponent(body);
     });
   }
+
+  /* Gentle motion: sections rise in as they scroll into view, the highlighted
+     word underlines itself, and the header lifts once you scroll.
+     Nothing moves for people who turn off animations. */
+  (function () {
+    var header = document.querySelector(".site-header");
+    if (header) {
+      var onScroll = function () { header.classList.toggle("is-scrolled", window.scrollY > 8); };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    }
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) return;
+    document.documentElement.classList.add("motion");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    var sel = ".hero .copy > *, .photo-offset, .head, .head-row, .grid > *, .split > *, .affirmation .text, .affirmation .actions, .affiliations, .featured, .prose > *, .newsletter, .band-dark .wrap > *, .card, .post, section .btn-row, form";
+    function prepare(list) {
+      var all = Array.prototype.slice.call(list).filter(function (el) { return !el.closest(".site-header, .site-footer, .reveal"); });
+      all = all.filter(function (el) { for (var p = el.parentElement; p; p = p.parentElement) if (all.indexOf(p) !== -1) return false; return true; });
+      all.forEach(function (el) {
+        el.classList.add("reveal");
+        var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.classList.contains("reveal"); });
+        var idx = Math.min(sibs.indexOf(el), 5);
+        if (idx > 0) el.style.transitionDelay = idx * 80 + "ms";
+        io.observe(el);
+      });
+    }
+    window.__reveal = function (list) { prepare(list); };
+    prepare(document.querySelectorAll(sel));
+    document.querySelectorAll("em.hl").forEach(function (el) { io.observe(el); });
+  })();
 })();

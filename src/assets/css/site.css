@@ -331,3 +331,34 @@ em.hl { font-style: italic; color: var(--accent); }
 @media (max-width: 600px) { .footer-cols { gap: 40px; } }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Motion and small interactions ---------- */
+.site-header { position: sticky; top: 0; transition: box-shadow .25s ease; }
+.site-header.is-scrolled { box-shadow: 0 6px 18px rgba(35,28,23,0.08); }
+.motion .reveal { opacity: 0; transform: translateY(20px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+.motion .reveal.in { opacity: 1; transform: none; }
+.motion .photo-offset.reveal { transform: translateY(28px) scale(.985); }
+.motion .photo-offset.reveal.in { transform: none; }
+em.hl { background-image: linear-gradient(var(--gold), var(--gold)); background-repeat: no-repeat; background-position: 0 92%; background-size: 100% .12em; padding-bottom: .04em; }
+.motion em.hl { background-size: 0 .12em; transition: background-size 1s cubic-bezier(.3,.6,.2,1) .45s; }
+.motion em.hl.in { background-size: 100% .12em; }
+.card, .post .thumb img { transition: transform .25s ease, box-shadow .25s ease; }
+a.card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(35,28,23,0.08); }
+.post .thumb { overflow: hidden; }
+.post:hover .thumb img { transform: scale(1.04); }
+.text-link { transition: color .15s ease; }
+.affirmation blockquote { transition: opacity .22s ease; }
+.affirmation blockquote.is-swapping { opacity: 0; }
+.aff-tools { display: flex; gap: 8px; }
+.btn-chip { font: inherit; font-size: 14px; font-weight: 600; color: var(--ground); background: transparent; border: 1.5px solid var(--green-line); border-radius: 999px; padding: 8px 16px; min-height: 40px; cursor: pointer; transition: background .15s, border-color .15s; }
+.btn-chip:hover { background: rgba(255,255,255,0.08); border-color: var(--green-soft); }
+.btn:active, .btn-chip:active { transform: translateY(1px); }
+@keyframes pd-shimmer { 0% { opacity: .55; } 50% { opacity: 1; } 100% { opacity: .55; } }
+.post.is-loading .thumb, .post.is-loading h3, .post.is-loading .date { animation: pd-shimmer 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .motion .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  em.hl { transition: none !important; background-size: 100% .12em !important; }
+  .post.is-loading .thumb, .post.is-loading h3, .post.is-loading .date { animation: none; }
+  .card, .post .thumb img { transition: none; }
+}
+@media print { .motion .reveal { opacity: 1 !important; transform: none !important; } }

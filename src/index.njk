@@ -33,6 +33,10 @@ nav: home
     </div>
     <div class="actions">
       <a class="btn btn-light" href="{{ settings.affirmation_app_url }}">Open today's affirmation {% set icon = "arrow" %}{% include "partials/icon.njk" %}</a>
+      <div class="aff-tools" data-affirmation-tools hidden>
+        <button class="btn-chip" type="button" data-aff-copy>Copy</button>
+        <button class="btn-chip" type="button" data-aff-share>Share</button>
+      </div>
       <small>{{ settings.affirmation_app_url | replace("https://", "") }}</small>
     </div>
   </div>
