@@ -53,15 +53,20 @@ description: Keynotes, workshops, trainings and supervision on trauma-informed c
   </div>
 </section>
 
-{%- set hasEng = speaking.engagements and speaking.engagements.length %}
+{%- set flagged = events.events | sortEvents("desc") | selectattr("show_on_speaking") %}
+{%- set hasEng = (speaking.engagements and speaking.engagements.length) or flagged.length %}
 {%- set hasQuote = speaking.testimonial and speaking.testimonial.quote %}
 {%- if hasEng or hasQuote %}
 <section class="wrap section">
   <div class="grid {{ 'grid-2' if (hasEng and hasQuote) else '' }}" style="gap:clamp(40px,5.5vw,80px)">
     {%- if hasEng %}
-    <div class="stack" style="gap:24px">
+    <div class="stack" style="gap:24px" data-engagements>
       <span class="eyebrow">Recent engagements</span>
       <ul class="line-list">
+        {%- for ev in flagged %}
+        {%- set evEnd = ev.end_date or ev.date %}
+        <li class="engagement" data-event-past data-end="{{ evEnd | isoDate }}"{% if not (ev | isPast) %} hidden{% endif %}>{{ ev.title }}<span>{{ ev.host or ev.location }}{% if ev.host or ev.location %}, {% endif %}{{ ev.date | evYear }}</span></li>
+        {%- endfor %}
         {%- for e in speaking.engagements %}
         <li class="engagement">{{ e.event }}<span>{{ e.host }}{% if e.year %}, {{ e.year }}{% endif %}</span></li>
         {%- endfor %}
@@ -88,6 +93,6 @@ description: Keynotes, workshops, trainings and supervision on trauma-informed c
       <div class="step"><span class="n">{{ loop.index }}</span><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>
       {%- endfor %}
     </div>
-    <div><a class="btn btn-primary" href="/contact/">Start an enquiry</a></div>
+    <div class="btn-row"><a class="btn btn-primary" href="/contact/">Start an enquiry</a><a class="btn btn-outline" href="/where-ill-be/">See where I'll be next</a></div>
   </div>
 </section>

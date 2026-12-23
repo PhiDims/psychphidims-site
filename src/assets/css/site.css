@@ -362,3 +362,44 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(35,28,2
   .card, .post .thumb img { transition: none; }
 }
 @media print { .motion .reveal { opacity: 1 !important; transform: none !important; } }
+
+[hidden] { display: none !important; }
+
+/* Where I'll be */
+.event-list { display: flex; flex-direction: column; gap: 20px; }
+.event-card { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 28px; align-items: start; padding: clamp(22px, 3vw, 32px); border-radius: var(--radius); background: var(--paper); border: 1px solid var(--line); }
+.event-card[hidden] { display: none; }
+.event-date { display: flex; flex-direction: column; align-items: center; padding: 14px 8px; border-radius: 16px; background: var(--green); color: var(--ground); line-height: 1.1; }
+.event-day { font-family: var(--serif); font-size: 40px; }
+.event-mon { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-top: 4px; }
+.event-year { font-size: 13px; color: var(--green-soft); margin-top: 2px; }
+.event-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.event-label { align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: var(--sand); color: var(--accent-dark); font-size: 13px; font-weight: 700; letter-spacing: 0.04em; }
+.event-body h3 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.2; }
+.event-meta { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.event-desc { color: var(--muted); font-size: 16px; max-width: 640px; }
+.event-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; padding-top: 6px; }
+.event-actions .btn { min-height: 46px; padding: 0 22px; font-size: 15px; }
+.event-flyer { width: 180px; border-radius: 14px; border: 1px solid var(--line); object-fit: cover; }
+.event-empty { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+.event-empty[hidden] { display: none; }
+.event-empty h2 { font-size: clamp(26px, 2.6vw, 36px); }
+@media (max-width: 760px) {
+  .event-card { grid-template-columns: 72px minmax(0, 1fr); gap: 18px; }
+  .event-day { font-size: 32px; }
+  .event-flyer { grid-column: 1 / -1; width: 100%; max-height: 420px; }
+  .event-actions .btn { flex: 1 1 auto; }
+}
+
+/* Homepage "Where I'll be next" strip */
+.next-event-wrap { padding-top: clamp(28px, 4vw, 48px); }
+.next-event-wrap[hidden], .next-event[hidden] { display: none; }
+.next-event { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 20px 28px; border-radius: var(--radius); background: var(--sand); color: var(--ink); text-decoration: none; }
+.next-event:hover { color: var(--ink); background: #E4D6BF; }
+.next-event-date { font-weight: 700; }
+.next-event-title { font-family: var(--serif); font-size: clamp(19px, 1.8vw, 24px); flex: 1 1 180px; }
+.next-event-place { color: var(--muted); }
+.next-event-go { font-weight: 700; color: var(--accent); }
+
+/* Six menu items need a little more room before the menu folds */
+@media (max-width: 1120px) and (min-width: 901px) { .nav { gap: 22px; font-size: 15px; } }

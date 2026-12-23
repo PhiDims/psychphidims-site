@@ -1,0 +1,29 @@
+{#- One upcoming event. Set `ev` before including. -#}
+{%- set evEnd = ev.end_date or ev.date -%}
+{%- set evPlace = ("Online" if ev.online else "") + (" · " if (ev.online and ev.location) else "") + (ev.location or "") -%}
+{%- set evUrl = (settings.site_url | trimSlash) + "/where-ill-be/" -%}
+<article class="event-card" data-event data-end="{{ evEnd | isoDate }}"{% if ev | isPast %} hidden{% endif %}>
+  <div class="event-date" aria-hidden="true">
+    <span class="event-day">{{ ev.date | evDay }}</span>
+    <span class="event-mon">{{ ev.date | evMon }}</span>
+    <span class="event-year">{{ ev.date | evYear }}</span>
+  </div>
+  <div class="event-body">
+    {%- if ev.label %}<span class="event-label">{{ ev.label }}{% if ev.host and ev.label == "Speaking at" %} {{ ev.host }}{% endif %}</span>{% endif %}
+    <h3>{{ ev.title }}</h3>
+    <p class="event-meta">
+      <span>{{ ev.date | evRange(ev.end_date) }}{% if ev.time %} · {{ ev.time }}{% endif %}</span>
+      {%- if evPlace %}<span>{{ evPlace }}</span>{% endif %}
+      {%- if ev.host and ev.label != "Speaking at" %}<span>Hosted by {{ ev.host }}</span>{% endif %}
+    </p>
+    {%- if ev.description %}<p class="event-desc">{{ ev.description }}</p>{% endif %}
+    <div class="event-actions">
+      {%- if ev.link %}<a class="btn btn-primary" href="{{ ev.link }}" rel="noopener" target="_blank">{{ ev.link_text or "Register" }}</a>{% endif %}
+      <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text={{ ev.title | urlencode }}&amp;dates={{ ev.date | gcalDates(ev.end_date) }}&amp;details={{ ((ev.time + ' · ') if ev.time else '') + (ev.description or '') + ' ' + (ev.link or evUrl) | urlencode }}&amp;location={{ evPlace | urlencode }}" rel="noopener" target="_blank">Add to calendar</a>
+      <a class="text-link" href="https://wa.me/?text={{ (ev.title + ': ' + (ev.date | evRange(ev.end_date)) + ((', ' + evPlace) if evPlace else '') + '. ' + (ev.link or evUrl)) | urlencode }}" rel="noopener" target="_blank">Share on WhatsApp</a>
+    </div>
+  </div>
+  {%- if ev.image %}
+  <img class="event-flyer" src="{{ ev.image }}" alt="Flyer for {{ ev.title }}" loading="lazy">
+  {%- endif %}
+</article>

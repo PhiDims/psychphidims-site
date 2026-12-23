@@ -4,7 +4,7 @@ eleventyExcludeFromCollections: true
 ---
 <?xml version="1.0" encoding="utf-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-{%- for u in ["/", "/about/", "/speaking/", "/writing/", "/contact/"] %}
+{%- for u in ["/", "/about/", "/speaking/", "/writing/", "/where-ill-be/", "/contact/"] %}
   <url><loc>{{ settings.site_url | trimSlash }}{{ u }}</loc></url>
 {%- endfor %}
 </urlset>

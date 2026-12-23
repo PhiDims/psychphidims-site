@@ -42,6 +42,22 @@ nav: home
   </div>
 </section>
 
+{%- set nextEvents = events.events | sortEvents("asc") %}
+{%- if nextEvents.length %}
+<section class="wrap next-event-wrap" aria-label="Next event" data-next-event hidden>
+  {%- for ev in nextEvents %}
+  {%- set evEnd = ev.end_date or ev.date %}
+  <a class="next-event" href="/where-ill-be/" data-next-item data-end="{{ evEnd | isoDate }}" hidden>
+    <span class="eyebrow">Where I'll be next</span>
+    <span class="next-event-date">{{ ev.date | evRange(ev.end_date) }}</span>
+    <span class="next-event-title">{{ ev.title }}</span>
+    <span class="next-event-place">{{ "Online" if ev.online else (ev.location or "") }}</span>
+    <span class="next-event-go">Details →</span>
+  </a>
+  {%- endfor %}
+</section>
+{%- endif %}
+
 <section class="wrap section" aria-labelledby="doors-title">
   <div class="head">
     <span class="eyebrow">{{ home.doors_eyebrow }}</span>

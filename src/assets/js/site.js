@@ -116,6 +116,30 @@
     }).join("");
   }
 
+  /* Where I'll be: sort events into upcoming and past by today's date in Nigeria */
+  var todayLagos = new Date(Date.now() + 3600e3).toISOString().slice(0, 10);
+  var isDone = function (el) { var e = el.getAttribute("data-end"); return e && e < todayLagos; };
+  document.querySelectorAll("[data-event]").forEach(function (el) { el.hidden = isDone(el); });
+  document.querySelectorAll("[data-event-past]").forEach(function (el) { el.hidden = !isDone(el); });
+  var up = document.querySelector("[data-events-upcoming]");
+  if (up) {
+    var anyUp = up.querySelectorAll("[data-event]:not([hidden])").length > 0;
+    var empty = up.querySelector("[data-events-empty]");
+    if (empty) empty.hidden = anyUp;
+  }
+  var pastSec = document.querySelector("[data-events-past]");
+  if (pastSec) pastSec.hidden = pastSec.querySelectorAll("[data-event-past]:not([hidden])").length === 0;
+  document.querySelectorAll("[data-engagements]").forEach(function (box) {
+    var visible = box.querySelectorAll("li:not([hidden])").length;
+    if (!visible) box.hidden = true;
+  });
+  var strip = document.querySelector("[data-next-event]");
+  if (strip) {
+    var next = null;
+    strip.querySelectorAll("[data-next-item]").forEach(function (el) { if (!next && !isDone(el)) next = el; });
+    if (next) { next.hidden = false; strip.hidden = false; }
+  }
+
   /* Contact form: if no form key is set yet, fall back to the visitor's email app */
   var form = document.querySelector("[data-contact]");
   if (form) {

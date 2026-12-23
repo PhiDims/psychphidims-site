@@ -188,6 +188,33 @@ collections:
           - { name: podcast_text, label: Podcast text, widget: text }
           - { name: podcast_link, label: "Podcast link (leave empty until it launches)", required: false }
 
+      # ---------------- WHERE I'LL BE ----------------
+      - name: events
+        label: "Where I'll be (events)"
+        file: src/_data/events.json
+        fields:
+          - { name: intro, label: Introduction, widget: text }
+          - name: events
+            label: Events
+            label_singular: Event
+            widget: list
+            required: false
+            summary: "{{fields.date}} · {{fields.title}}"
+            fields:
+              - { name: title, label: Title }
+              - { name: date, label: Date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", picker_utc: true }
+              - { name: end_date, label: "End date (only for events lasting more than a day)", widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", picker_utc: true, required: false }
+              - { name: time, label: "Time (e.g. 10:00am WAT)", required: false }
+              - { name: location, label: "Place (e.g. Jos, Plateau State)", required: false }
+              - { name: online, label: Online event, widget: boolean, default: false, required: false }
+              - { name: label, label: Type, widget: select, options: ["Hosted by PhiDims", "Speaking at", "Training", "Webinar", "Balm", "APTN", "Jos Mental Health Conference"] }
+              - { name: host, label: "Host or organiser (optional)", required: false }
+              - { name: description, label: "Short description (1 or 2 sentences)", widget: text, required: false }
+              - { name: link, label: "Registration or details link", required: false }
+              - { name: link_text, label: "Button text (e.g. Register, Learn more)", required: false }
+              - { name: image, label: "Flyer image (optional)", widget: image, required: false }
+              - { name: show_on_speaking, label: "List on the Speaking page once it has passed", widget: boolean, default: true, required: false }
+
       # ---------------- CONTACT ----------------
       - name: contact
         label: Contact page
