@@ -1,4 +1,19 @@
 {
   "intro": "Talks, trainings, webinars and gatherings where you can meet me, in person or online.",
-  "events": []
+  "events": [
+    {
+      "title": "Heart Fires: An Acoustic Worship Experience",
+      "date": "2027-01-04",
+      "time": "3:00pm WAT",
+      "location": "Jos Prayer Center (JPC), Dogon Karfe, behind Plateau Hospital, Jos",
+      "online": false,
+      "label": "Hosted by PhiDims",
+      "host": "",
+      "description": "Theme: \"Held by Grace\". An afternoon of acoustic worship with Philip and Maureen Dimka. Everyone is welcome.",
+      "link": "tel:+2347030085494",
+      "link_text": "Call for details",
+      "image": "/images/uploads/heart-fires-acoustic-worship-2027.jpg",
+      "show_on_speaking": false
+    }
+  ]
 }

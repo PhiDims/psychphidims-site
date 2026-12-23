@@ -51,7 +51,7 @@ nav: home
     <span class="eyebrow">Where I'll be next</span>
     <span class="next-event-date">{{ ev.date | evRange(ev.end_date) }}</span>
     <span class="next-event-title">{{ ev.title }}</span>
-    <span class="next-event-place">{{ "Online" if ev.online else (ev.location or "") }}</span>
+    <span class="next-event-place">{{ "Online" if ev.online else ((ev.location or "").split(",")[0]) }}</span>
     <span class="next-event-go">Details →</span>
   </a>
   {%- endfor %}
