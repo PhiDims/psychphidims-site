@@ -417,3 +417,5 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(35,28,2
 .gift-note { padding: 14px 18px; border-radius: 14px; background: var(--sand); font-size: 15px; max-width: 640px; }
 .gift-note strong { display: block; margin-bottom: 2px; }
 .gift-note p { color: var(--muted); white-space: pre-line; }
+.event-card, .rsvp { scroll-margin-top: 96px; }
+.event-card.is-highlight { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(164, 69, 42, .15); transition: box-shadow .4s ease; }

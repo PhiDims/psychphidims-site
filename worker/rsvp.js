@@ -14,7 +14,7 @@ const todayLagos = () => new Date(Date.now() + LAGOS_MS).toISOString().slice(0, 
 const rsvpEvents = () =>
   (events.events || [])
     .filter((e) => e && e.title && e.rsvp && eventDate(e.date))
-    .map((e) => ({ id: eventId(e), title: e.title, date: eventDate(e.date), end: eventDate(e.end_date) || eventDate(e.date) }));
+    .map((e) => ({ id: eventId(e), title: e.title, date: eventDate(e.date), end: eventDate(e.end_date) || eventDate(e.date), link: e.short_link ? String(e.short_link).toLowerCase().trim().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "") : "" }));
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -172,7 +172,7 @@ export async function rsvpList(request, env, url) {
         <div><span class="tag">${status}</span><h2>${esc(g.title)}</h2><p>${esc(niceDate(g.date))}</p></div>
         <div class="stats"><span><b>${people}</b> ${people === 1 ? "person" : "people"}</span><span><b>${g.rows.length}</b> ${g.rows.length === 1 ? "response" : "responses"}</span></div>
       </div>
-      <div class="actions"><a href="/rsvps.csv?event=${encodeURIComponent(g.id)}">Download spreadsheet</a>${only ? "" : ` · <a href="/rsvps?event=${encodeURIComponent(g.id)}">Only this event</a>`}</div>
+      <div class="actions">${(() => { const ev = rsvpEvents().find((e) => e.id === g.id); return ev && ev.link ? `Invitation link: <a href="/${esc(ev.link)}" target="_blank" rel="noopener">${esc(url.host)}/${esc(ev.link)}</a> · ` : ""; })()}<a href="/rsvps.csv?event=${encodeURIComponent(g.id)}">Download spreadsheet</a>${only ? "" : ` · <a href="/rsvps?event=${encodeURIComponent(g.id)}">Only this event</a>`}</div>
       <div class="scroll"><table>
         <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Email</th><th class="num">People</th><th>Message and wishes</th><th>Received</th><th></th></tr></thead>
         <tbody>${body}</tbody>

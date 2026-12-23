@@ -1,0 +1,37 @@
+---
+pagination:
+  data: rsvpLinks
+  size: 1
+  alias: link
+permalink: "/{{ link.slug }}/"
+eleventyExcludeFromCollections: true
+---
+{%- set target = "/where-ill-be/?" + ("rsvp=" if link.rsvp else "event=") + link.id + "#" + link.id %}
+{%- set pageUrl = (settings.site_url | trimSlash) + "/" + link.slug %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ link.title }} | {{ settings.site_name }}</title>
+<meta name="description" content="{{ link.date | evLong }}{% if link.time %}, {{ link.time }}{% endif %}{% if link.location %}, {{ link.location }}{% endif %}. {{ 'Let Philip know you are coming.' if link.rsvp else link.description }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ settings.site_name }}">
+<meta property="og:title" content="{{ link.title }}">
+<meta property="og:description" content="{{ link.date | evLong }}{% if link.time %}, {{ link.time }}{% endif %}{% if link.location %}, {{ link.location }}{% endif %}. {{ 'Tap to let Philip know you are coming.' if link.rsvp else '' }}">
+<meta property="og:url" content="{{ pageUrl }}">
+{%- if link.image %}
+<meta property="og:image" content="{{ settings.site_url | trimSlash }}{{ link.image }}">
+<meta property="og:image:alt" content="Flyer for {{ link.title }}">
+<meta name="twitter:card" content="summary_large_image">
+{%- endif %}
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{{ settings.site_url | trimSlash }}/where-ill-be/">
+<meta http-equiv="refresh" content="0; url={{ target }}">
+<script>location.replace({{ target | dump | safe }});</script>
+<style>body{margin:0;font-family:system-ui,sans-serif;background:#F5EFE4;color:#231C17;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}a{color:#A4452A;font-weight:700}</style>
+</head>
+<body>
+<p>Opening <a href="{{ target }}">{{ link.title }}</a>…</p>
+</body>
+</html>

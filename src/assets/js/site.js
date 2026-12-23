@@ -193,6 +193,23 @@
     });
   });
 
+  /* Invitation links: /where-ill-be/?rsvp=<event id> opens that event's form */
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var id = q.get("rsvp") || q.get("event") || (location.hash ? decodeURIComponent(location.hash.slice(1)) : "");
+    if (!id || !/^[a-z0-9-]+$/.test(id)) return;
+    var card = document.getElementById(id);
+    if (!card || card.hidden) return;
+    var openBtn = card.querySelector("[data-rsvp-open]");
+    var panel = card.querySelector("[data-rsvp]");
+    if (q.get("rsvp") && openBtn && panel && panel.hidden) openBtn.click();
+    setTimeout(function () {
+      var target = q.get("rsvp") && panel && !panel.hidden ? panel : card;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      card.classList.add("is-highlight");
+    }, 150);
+  })();
+
   /* Contact form: if no form key is set yet, fall back to the visitor's email app */
   var form = document.querySelector("[data-contact]");
   if (form) {
