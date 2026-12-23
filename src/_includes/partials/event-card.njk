@@ -2,7 +2,8 @@
 {%- set evEnd = ev.end_date or ev.date -%}
 {%- set evPlace = ("Online" if ev.online else "") + (" · " if (ev.online and ev.location) else "") + (ev.location or "") -%}
 {%- set evUrl = (settings.site_url | trimSlash) + "/where-ill-be/" -%}
-<article class="event-card" data-event data-end="{{ evEnd | isoDate }}"{% if ev | isPast %} hidden{% endif %}>
+{%- set evId = ev | eventId -%}
+<article class="event-card" id="{{ evId }}" data-event data-end="{{ evEnd | isoDate }}"{% if ev | isPast %} hidden{% endif %}>
   <div class="event-date" aria-hidden="true">
     <span class="event-day">{{ ev.date | evDay }}</span>
     <span class="event-mon">{{ ev.date | evMon }}</span>
@@ -18,10 +19,43 @@
     </p>
     {%- if ev.description %}<p class="event-desc">{{ ev.description }}</p>{% endif %}
     <div class="event-actions">
-      {%- if ev.link %}<a class="btn btn-primary" href="{{ ev.link }}" rel="noopener" target="_blank">{{ ev.link_text or "Register" }}</a>{% endif %}
+      {%- if ev.rsvp %}<button class="btn btn-primary" type="button" data-rsvp-open aria-expanded="false" aria-controls="rsvp-{{ evId }}">Let me know you're coming</button>{% endif %}
+      {%- if ev.link %}<a class="btn {{ 'btn-outline' if ev.rsvp else 'btn-primary' }}" href="{{ ev.link }}" rel="noopener" target="_blank">{{ ev.link_text or "Register" }}</a>{% endif %}
       <a class="btn btn-outline" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text={{ ev.title | urlencode }}&amp;dates={{ ev.date | gcalDates(ev.end_date) }}&amp;details={{ ((ev.time + ' · ') if ev.time else '') + (ev.description or '') + ' ' + (ev.link or evUrl) | urlencode }}&amp;location={{ evPlace | urlencode }}" rel="noopener" target="_blank">Add to calendar</a>
       <a class="text-link" href="https://wa.me/?text={{ (ev.title + ': ' + (ev.date | evRange(ev.end_date)) + ((', ' + evPlace) if evPlace else '') + '. ' + (ev.link or evUrl)) | urlencode }}" rel="noopener" target="_blank">Share on WhatsApp</a>
     </div>
+    {%- if ev.gift_info %}
+    <div class="gift-note"><strong>If you'd like to send a gift</strong><p>{{ ev.gift_info }}</p></div>
+    {%- endif %}
+    {%- if ev.rsvp %}
+    <div class="rsvp" id="rsvp-{{ evId }}" data-rsvp hidden>
+      <form class="form rsvp-form" data-rsvp-form novalidate>
+        <h4>Let me know you're coming</h4>
+        <input type="hidden" name="event_id" value="{{ evId }}">
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="field-row">
+          <div class="field"><label for="n-{{ evId }}">Your name</label><input class="input" id="n-{{ evId }}" name="name" type="text" autocomplete="name" required maxlength="80"></div>
+          <div class="field"><label for="p-{{ evId }}">Phone or WhatsApp</label><input class="input" id="p-{{ evId }}" name="phone" type="tel" autocomplete="tel" required maxlength="25"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label for="e-{{ evId }}">Email <span class="opt">(optional)</span></label><input class="input" id="e-{{ evId }}" name="email" type="email" autocomplete="email" maxlength="120"></div>
+          <div class="field"><label for="g-{{ evId }}">How many people, including you?</label>
+            <select class="select" id="g-{{ evId }}" name="guests">{% for n in range(1, 11) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select></div>
+        </div>
+        {%- if ev.rsvp_wish_label %}
+        <div class="field"><label for="w-{{ evId }}">{{ ev.rsvp_wish_label }}</label><textarea class="textarea" id="w-{{ evId }}" name="wish" maxlength="1000" rows="4"></textarea></div>
+        {%- endif %}
+        <div class="field"><label for="m-{{ evId }}">Anything I should know? <span class="opt">(optional)</span></label><input class="input" id="m-{{ evId }}" name="message" type="text" maxlength="500"></div>
+        <p class="form-note">Your details are only used for this event and are never shared.</p>
+        <div><button class="btn btn-primary" type="submit">Count me in</button></div>
+        <p class="form-note rsvp-status" data-rsvp-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="rsvp-done" data-rsvp-done hidden>
+        <h4>Thank you<span data-rsvp-name></span>, you're on the list.</h4>
+        <p>See you on {{ ev.date | evLong }}{% if ev.time %} at {{ ev.time }}{% endif %}.</p>
+      </div>
+    </div>
+    {%- endif %}
   </div>
   {%- if ev.image %}
   <img class="event-flyer" src="{{ ev.image }}" alt="Flyer for {{ ev.title }}" loading="lazy">

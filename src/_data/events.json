@@ -9,11 +9,14 @@
       "online": false,
       "label": "Hosted by PhiDims",
       "host": "",
-      "description": "Theme: \"Held by Grace\". An afternoon of acoustic worship with Philip and Maureen Dimka. Everyone is welcome.",
+      "description": "Theme: \"Held by Grace\". Celebrate Philip's birthday with an afternoon of acoustic worship led by Philip and Maureen Dimka. Everyone is welcome.",
       "link": "tel:+2347030085494",
       "link_text": "Call for details",
       "image": "/images/uploads/heart-fires-acoustic-worship-2027.jpg",
-      "show_on_speaking": false
+      "show_on_speaking": false,
+      "rsvp": true,
+      "rsvp_wish_label": "A prayer or birthday wish for Philip (optional)",
+      "gift_info": ""
     }
   ]
 }

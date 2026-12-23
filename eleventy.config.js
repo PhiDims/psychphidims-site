@@ -1,3 +1,4 @@
+import { eventId } from "./worker/event-id.js";
 import markdownIt from "markdown-it";
 
 const md = markdownIt({ html: false, linkify: true, breaks: false });
@@ -40,6 +41,7 @@ export default function (eleventyConfig) {
   };
   const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   eleventyConfig.addFilter("isoDate", iso);
+  eleventyConfig.addFilter("eventId", (ev) => eventId(ev));
   eleventyConfig.addFilter("evDay", (v) => { const d = iso(v); return d ? String(Number(d.slice(8, 10))) : ""; });
   eleventyConfig.addFilter("evMon", (v) => { const d = iso(v); return d ? MONTHS[Number(d.slice(5, 7)) - 1].slice(0, 3) : ""; });
   eleventyConfig.addFilter("evYear", (v) => { const d = iso(v); return d ? d.slice(0, 4) : ""; });

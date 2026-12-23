@@ -140,6 +140,59 @@
     if (next) { next.hidden = false; strip.hidden = false; }
   }
 
+
+  /* RSVP forms on "Where I'll be" */
+  document.querySelectorAll("[data-rsvp]").forEach(function (panel) {
+    var card = panel.closest("[data-event]");
+    var openBtn = card && card.querySelector("[data-rsvp-open]");
+    var form = panel.querySelector("[data-rsvp-form]");
+    var done = panel.querySelector("[data-rsvp-done]");
+    var status = panel.querySelector("[data-rsvp-status]");
+    var key = "rsvp:" + (card ? card.id : "");
+    var markDone = function () { if (openBtn) { openBtn.textContent = "You're on the list"; openBtn.classList.add("is-done"); } };
+    try { if (localStorage.getItem(key)) markDone(); } catch (e) {}
+    if (openBtn) openBtn.addEventListener("click", function () {
+      var show = panel.hidden;
+      panel.hidden = !show;
+      openBtn.setAttribute("aria-expanded", show ? "true" : "false");
+      if (show) { var first = form && form.querySelector("input[name=name]"); if (first && !form.hidden) first.focus(); }
+    });
+    if (!form) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = v; });
+      if (!String(data.name || "").trim() || !String(data.phone || "").trim()) {
+        status.textContent = "Please add your name and a phone or WhatsApp number.";
+        status.classList.add("is-error");
+        return;
+      }
+      var btn = form.querySelector("button[type=submit]");
+      btn.disabled = true; btn.textContent = "Sending...";
+      status.textContent = ""; status.classList.remove("is-error");
+      fetch("/api/rsvp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { j.status = r.status; return j; }); })
+        .then(function (j) {
+          if (j.ok) {
+            form.hidden = true; done.hidden = false;
+            var nm = done.querySelector("[data-rsvp-name]");
+            if (nm && data.name) nm.textContent = ", " + String(data.name).trim().split(" ")[0];
+            try { localStorage.setItem(key, "1"); } catch (e2) {}
+            markDone();
+          } else {
+            status.textContent = j.error || "Something went wrong. Please try again, or call the number above.";
+            status.classList.add("is-error");
+            btn.disabled = false; btn.textContent = "Count me in";
+          }
+        })
+        .catch(function () {
+          status.textContent = "Couldn't send just now. Please check your connection and try again.";
+          status.classList.add("is-error");
+          btn.disabled = false; btn.textContent = "Count me in";
+        });
+    });
+  });
+
   /* Contact form: if no form key is set yet, fall back to the visitor's email app */
   var form = document.querySelector("[data-contact]");
   if (form) {

@@ -403,3 +403,17 @@ a.card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(35,28,2
 
 /* Six menu items need a little more room before the menu folds */
 @media (max-width: 1120px) and (min-width: 901px) { .nav { gap: 22px; font-size: 15px; } }
+
+/* RSVP form on event cards */
+.rsvp { margin-top: 10px; padding: clamp(18px, 3vw, 28px); border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.rsvp h4 { margin: 0; font-family: var(--serif); font-size: clamp(20px, 2vw, 24px); font-weight: 600; }
+.rsvp-form { gap: 16px; }
+.rsvp .textarea { min-height: 110px; }
+.rsvp-status:empty { display: none; }
+.rsvp-status.is-error { color: var(--accent-dark); font-weight: 600; }
+.rsvp-done { display: flex; flex-direction: column; gap: 6px; }
+.rsvp-done p { color: var(--muted); }
+.btn.is-done { background: var(--green); color: var(--ground); }
+.gift-note { padding: 14px 18px; border-radius: 14px; background: var(--sand); font-size: 15px; max-width: 640px; }
+.gift-note strong { display: block; margin-bottom: 2px; }
+.gift-note p { color: var(--muted); white-space: pre-line; }

@@ -212,6 +212,9 @@ collections:
               - { name: description, label: "Short description (1 or 2 sentences)", widget: text, required: false }
               - { name: link, label: "Registration or details link", required: false }
               - { name: link_text, label: "Button text (e.g. Register, Learn more)", required: false }
+              - { name: rsvp, label: "Let people RSVP on the website (responses appear at psychphidims.com/rsvps)", widget: boolean, default: false, required: false }
+              - { name: rsvp_wish_label, label: "Extra RSVP question (optional, e.g. A prayer or birthday wish for Philip)", required: false }
+              - { name: gift_info, label: "Gift details (optional, shown under the event)", widget: text, required: false }
               - { name: image, label: "Flyer image (optional)", widget: image, required: false }
               - { name: show_on_speaking, label: "List on the Speaking page once it has passed", widget: boolean, default: true, required: false }
 
