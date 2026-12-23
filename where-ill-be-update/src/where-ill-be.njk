@@ -1,0 +1,61 @@
+---
+layout: layouts/base.njk
+title: Where I'll be
+nav: events
+permalink: /where-ill-be/
+description: Upcoming talks, trainings, webinars and gatherings with Philip Dimka, in person in Nigeria and online.
+---
+{%- set upcoming = events.events | sortEvents("asc") %}
+{%- set past = events.events | sortEvents("desc") %}
+
+<section class="wrap page-intro" style="padding-bottom:40px">
+  <div class="inner">
+    <span class="eyebrow">Talks, trainings and gatherings</span>
+    <h1>Where I'll <em class="hl">be</em>.</h1>
+    <p class="lead" style="max-width:720px">{{ events.intro }}</p>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="upcoming-title" data-events-upcoming>
+  <h2 id="upcoming-title" class="sr-only">Upcoming</h2>
+  <div class="event-list">
+    {%- for ev in upcoming %}
+    {% include "partials/event-card.njk" %}
+    {%- endfor %}
+  </div>
+
+  <div class="panel panel-sand event-empty" data-events-empty{% if events.events | countUpcoming %} hidden{% endif %}>
+    <h2>New dates are on the way.</h2>
+    <p class="muted">Subscribe to the weekly letter to hear first, or invite me to speak at your church, school or organisation.</p>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/#subscribe">Get the weekly letter</a>
+      <a class="btn btn-outline" href="/speaking/">Invite Philip to speak</a>
+    </div>
+  </div>
+</section>
+
+<section class="wrap section" aria-labelledby="past-title" data-events-past{% if not past.length %} hidden{% endif %}>
+  <div class="head">
+    <span class="eyebrow">Where I've been</span>
+    <h2 id="past-title" style="font-size:clamp(28px,3vw,44px)">Recent talks and trainings</h2>
+  </div>
+  <ul class="line-list">
+    {%- for ev in past %}
+    {%- set evEnd = ev.end_date or ev.date %}
+    <li class="engagement" data-event-past data-end="{{ evEnd | isoDate }}"{% if not (ev | isPast) %} hidden{% endif %}>
+      {{ ev.title }}
+      <span>{{ ev.date | evRange(ev.end_date) }}{% if ev.host %} · {{ ev.host }}{% elif ev.location %} · {{ ev.location }}{% endif %}</span>
+    </li>
+    {%- endfor %}
+  </ul>
+</section>
+
+<section class="wrap" style="padding-bottom:var(--section)">
+  <div class="panel panel-sand cta-panel">
+    <h2>Would you like me at your event?</h2>
+    <div class="btn-row">
+      <a class="btn btn-primary" href="/contact/">Send an invitation</a>
+      <a class="btn btn-outline" href="/speaking/">Topics and formats</a>
+    </div>
+  </div>
+</section>
