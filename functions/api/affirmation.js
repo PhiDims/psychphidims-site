@@ -67,9 +67,15 @@ async function fromAppPage(info) {
   for (const s of sources) {
     const list = extractAffirmations(s.text);
     if (list.length) {
+      // Dated entries (const SCHEDULED = [...], each with date:'YYYY-MM-DD') win on their day,
+      // exactly like the app. Every other day uses the rotating list.
+      const scheduled = extractAffirmations(s.text, "SCHEDULED");
+      const today = lagosISODate(new Date());
+      const dated = scheduled.find((a) => a.date === today);
       const index = lagosDayOfYear(new Date()) % list.length;
-      info.foundIn = s.where; info.count = list.length; info.index = index;
-      const item = list[index];
+      info.foundIn = s.where; info.count = list.length; info.scheduled = scheduled.length; info.today = today;
+      if (dated) info.dated = true; else info.index = index;
+      const item = dated || list[index];
       return { text: item.text, reflection: item.reflection || "", action: item.action || "" };
     }
   }
@@ -87,8 +93,8 @@ async function get(u, info) {
 }
 
 // Pull every {text, reflection, action} entry out of `const AFFIRMATIONS = [ ... ];`
-export function extractAffirmations(html) {
-  const m = html.match(/(?:const|let|var|window\.)\s*AFFIRMATIONS\s*=\s*\[/);
+export function extractAffirmations(html, name = "AFFIRMATIONS") {
+  const m = html.match(new RegExp("(?:const|let|var|window\\.)\\s*" + name + "\\s*=\\s*\\["));
   if (!m) return [];
   const open = m.index + m[0].length - 1;
   let close = html.indexOf("\n];", open);
@@ -100,7 +106,7 @@ export function extractAffirmations(html) {
   const objects = block.match(/\{[^{}]*\}/g) || [];
   for (const obj of objects) {
     const text = field(obj, "text");
-    if (text) items.push({ text, reflection: field(obj, "reflection"), action: field(obj, "action") });
+    if (text) items.push({ text, reflection: field(obj, "reflection"), action: field(obj, "action"), date: field(obj, "date") });
   }
   return items;
 }
@@ -111,6 +117,11 @@ function field(obj, name) {
   if (!m) return "";
   const raw = m[2] ?? m[3] ?? m[4] ?? "";
   return raw.replace(/\\(["'`\\])/g, "$1").replace(/\\n/g, " ").trim();
+}
+
+// Today's date in Nigeria as YYYY-MM-DD, matching the app's todayISO().
+export function lagosISODate(now) {
+  return new Date(now.getTime() + LAGOS_OFFSET_HOURS * 3600 * 1000).toISOString().slice(0, 10);
 }
 
 // Same as the app's dayOfYear(): 1 on 1 January, using Nigerian local time.
